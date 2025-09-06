@@ -1,15 +1,27 @@
 import { DetailView } from '@/components/DetailView';
+import { getItemById, getRandomItems } from '@/lib/actions';
 import { notFound } from 'next/navigation';
 
 type PageProps = {
-  // In Next.js 15, params is async. Let Next infer types, or explicitly type it as a Promise.
-  params: Promise<{ id?: string }>;
+  params: { id?: string };
 };
 
 export default async function ItemPage({ params }: PageProps) {
-  const { id } = await params;
+  const { id } = params;
   if (!id) {
     notFound();
   }
-  return <DetailView itemId={id} />;
+
+  const item = await getItemById(id);
+
+  if (!item) {
+    notFound();
+  }
+
+  const recommendations = await getRandomItems(6, {
+    excludeId: item.id,
+    preferCategory: item.category,
+  });
+
+  return <DetailView item={item} recommendations={recommendations} />;
 }

@@ -1,20 +1,14 @@
-"use client"
+import type { ContentItem } from '@/db/schema';
+import { Card } from './Card';
+import { EmptyState } from './EmptyState';
 
-import { useStore } from "@/lib/store"
-import { useSearchParams } from "next/navigation"
-import { Card } from "./Card"
-import { EmptyState } from "./EmptyState"
-import type { Category } from "@/lib/store"
+interface MasonryProps {
+  items: ContentItem[];
+}
 
-export function Masonry() {
-  const searchParams = useSearchParams()
-  const activeCategory = (searchParams.get("category") as Category) || "phrase"
-  const getByCategory = useStore((state) => state.getByCategory)
-
-  const items = getByCategory(activeCategory)
-
+export function Masonry({ items }: MasonryProps) {
   if (items.length === 0) {
-    return <EmptyState />
+    return <EmptyState />;
   }
 
   return (
@@ -25,5 +19,5 @@ export function Masonry() {
         </div>
       ))}
     </div>
-  )
+  );
 }
